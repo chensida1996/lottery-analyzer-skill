@@ -1,0 +1,41 @@
+NOTICE — 版权与来源归属
+========================
+
+本项目（lottery-analyzer-skill）是一个「编排 + 补丁 + 打分」层（skill wrapper），
+上游研究项目为：
+
+    项目：kl8-lottery-analyzer（快乐8离线分析工具集 v1.4.0）
+    作者：KittenCN（https://github.com/KittenCN）
+    地址：https://github.com/KittenCN/kl8-lottery-analyzer
+    默认分支：main
+    锁定提交：46d98bab9259b8b46fcd8b76f54414c0de1193ba
+    许可证：MIT License
+
+一、本仓库不包含上游代码
+------------------------
+本仓库**不复制、不打包、不再分发**上游的任何源代码或数据。
+
+`scripts/lottery_analyzer.py setup` 会在用户本机运行时用 `git clone` 从上述地址拉取上游
+代码到本地工作目录（默认 `./work/repo`），并切换到锁定提交，该副本只存在于用户机器上，
+不进入本仓库、不随本仓库分发。
+
+上游代码的版权归原作者 KittenCN 所有，并按 MIT 许可证授权。用户在本机克隆、运行、修改
+上游副本时应遵守 MIT 许可证条款（保留版权与许可声明）；本仓库的 `setup` 对上游副本
+应用的补丁属于本机修改。
+
+二、本仓库原创的部分
+--------------------
+`SKILL.md`、`scripts/lottery_analyzer.py`、`scripts/check_upstream.py`、`scripts/schedule-checks/`、
+`README*.md` 及文档为本项目原创，用于：组织上游的安装与运行流程、修补上游的已知缺陷、
+双源核验数据、导出候选 JSON、以及用正确的统计口径对结果做回测。
+
+原创部分以 MIT 许可证发布（见仓库根目录 `LICENSE`），Copyright (c) 2026 chensida1996。
+该 MIT 许可**不覆盖**上游代码，也不授予对上游代码的任何权利。
+
+三、与上游的关系
+---------------
+本项目不是上游的官方版本，与 KittenCN 无隶属、合作或背书关系。
+
+四、免责
+--------
+本项目仅用于技术研究与娱乐，不构成任何投注建议。彩票开奖是独立随机事件。
