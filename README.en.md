@@ -48,6 +48,10 @@ endorsement from its author.**
 5. **Honest backtest**: `check` rolls forward, re-running upstream analysis with only prior draws for
    each target draw, then scores set-intersection hits against the hypergeometric baseline
    `k*20/80` with `z`, two-sided `p` and multiple seeds.
+6. **Cross-year issue calculation**: `analyze` derives `predict_issue` via local `next_issue()`
+   using the year of the latest draw date + 1 day, restarting at `YYYY001` on a new year
+   (2026120 → 2026121; 2026351 → 2027001) instead of plain numeric +1. `check_upstream.py` guards
+   this fix with 4 regression cases so upstream updates or script changes cannot revert it.
 
 ## Requirements
 

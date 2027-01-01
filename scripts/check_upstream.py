@@ -111,11 +111,45 @@ def load_lock() -> dict:
     return json.loads(LOCK.read_text(encoding="utf-8"))
 
 
+def check_cross_year_fix() -> dict:
+    """回归守卫：next_issue 跨年修复必须存在且通过 4 个用例（上游更新或脚本改动不得回退）。"""
+    try:
+        from lottery_analyzer import next_issue
+
+        cases = [
+            ("2026351", "2026-12-31", "2027001"),
+            ("2026350", "2026-12-30", "2026351"),
+            ("2026151", "2026-12-31", "2027001"),
+            ("2025120", "2025-12-31", "2026001"),
+        ]
+        for latest_issue, latest_date, expected in cases:
+            got = next_issue(latest_issue, latest_date)
+            if got != expected:
+                return {
+                    "ok": False,
+                    "error": f"next_issue({latest_issue}, {latest_date}) = {got}，应为 {expected}",
+                }
+        src = Path(__file__).with_name("lottery_analyzer.py").read_text(encoding="utf-8")
+        if "predict_issue = next_issue(latest_issue, latest_date)" not in src:
+            return {
+                "ok": False,
+                "error": "lottery_analyzer.py 的 cmd_analyze 未调用 next_issue(latest_issue, latest_date)",
+            }
+        return {"ok": True, "cases": len(cases)}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--update", action="store_true")
     args = ap.parse_args()
+
+    guard = check_cross_year_fix()
+    if not guard["ok"]:
+        print(f"跨年 next_issue 修复校验失败：{guard['error']}", file=sys.stderr)
+        return EXIT_ERROR
 
     lock = load_lock()
     pinned = lock.get("sha") or PINNED_SHA
@@ -128,6 +162,7 @@ def main() -> int:
         "remote_head": head,
         "changed": head != pinned,
         "exit_code": EXIT_OK,
+        "cross_year_fix": guard,
     }
     if head == pinned:
         if args.json:

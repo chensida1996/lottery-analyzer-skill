@@ -72,7 +72,7 @@ python scripts/lottery_analyzer.py check --draws 5 --seeds 42,43,44
 
 - 号码做合法性校验：`cal_nums` 个不重复、范围 01–80、升序。
 - `source` 如实标注上游算法或回退随机采样；`advanced_solution_count` / `fallback_count` 记录高级候选是否被上游 `check_rate` 接受。
-- `predict_issue` = 本地数据最新期号 +1；跨年首期等特殊期号以官方公告为准。
+- `predict_issue` 由 `next_issue()` 按最新开奖日期 +1 天所在年份推算：跨年从 `YYYY001` 重新开始（如 2026351 的下一期为 2027001），不再做纯数字 +1；`check_upstream.py` 内置 4 个跨年用例做回归守卫，防止上游更新或脚本改动回退该修复。
 
 `check` 是**滚动时间外**回测（默认最近 5 期，每期只用该期之前的历史重新跑上游分析，预测后与该期真实开奖做集合交集）：
 

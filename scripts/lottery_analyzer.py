@@ -104,6 +104,29 @@ def now_iso() -> str:
     return datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds")
 
 
+def next_issue(latest_issue: str, latest_date: str | None = None) -> str:
+    """推算下一期期号：年份取自最新开奖日期+1天（缺失时用北京时间当前年份），跨年从 YYYY001 重新开始。"""
+    if not (latest_issue.isdigit() and len(latest_issue) == 7):
+        raise ValueError(f"期号格式异常：{latest_issue}")
+    year = int(latest_issue[:4])
+    seq = int(latest_issue[4:])
+    next_year: int | None = None
+    if latest_date:
+        try:
+            d = datetime.strptime(latest_date[:10], "%Y-%m-%d").date()
+            next_year = (d + timedelta(days=1)).year
+        except ValueError:
+            next_year = None
+    if next_year is None:
+        now = datetime.now(timezone(timedelta(hours=8)))
+        next_year = now.year if now.year > year else year
+    if next_year > year:
+        return f"{next_year}001"
+    if seq >= 999:
+        raise ValueError(f"期号序号异常：{latest_issue}")
+    return f"{year}{seq + 1:03d}"
+
+
 def log(msg: str) -> None:
     print(msg, file=sys.stderr, flush=True)
 
@@ -615,7 +638,16 @@ def cmd_analyze(args: argparse.Namespace) -> None:
 
     draws = read_draws(DATA_FILE)
     latest_issue, _ = draws[0]
-    predict_issue = str(int(latest_issue) + 1)
+    latest_date = None
+    if VERIFY_FILE.exists():
+        try:
+            verify_meta = json.loads(VERIFY_FILE.read_text(encoding="utf-8"))
+            latest_meta = verify_meta.get("latest") or {}
+            if str(latest_meta.get("issue")) == latest_issue:
+                latest_date = latest_meta.get("date")
+        except Exception:
+            latest_date = None
+    predict_issue = next_issue(latest_issue, latest_date)
     tag = f"analyze_{args.seed}_{os.getpid()}"
     result = run_upstream(
         data_path=DATA_FILE,
